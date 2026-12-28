@@ -1,17 +1,17 @@
 {const $=i=>document.getElementById(i),CLE='celle-la-v1',el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-let S={v:{},d:{},h:[],f:{m:'',p:'',e:'',o:'mix'},tuto:0};try{const x=JSON.parse(localStorage.getItem(CLE));if(x?.v)S={...S,...x,f:{...S.f,...x.f}}}catch{}
+let S={v:{},d:{},h:[],f:{m:'',p:'',e:'',ph:'',o:'mix'},tuto:0};try{const x=JSON.parse(localStorage.getItem(CLE));if(x?.v)S={...S,...x,f:{...S.f,...x.f}}}catch{}
 let dispo=true;const garde=()=>{try{localStorage.setItem(CLE,JSON.stringify(S))}catch{dispo=false;dit('Attention : ce navigateur bloque la sauvegarde. Ouvre le lien dans Chrome.')}};
 try{navigator.storage?.persist?.()}catch{}
 const hach=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619);h^=h>>>15;h=Math.imul(h,2246822507);return(h^h>>>13)>>>0};
 const NOM={4:'Super like',1:"J'aime",3:"Je l'ai",2:'Non'},TAMP={1:"J'AIME",2:'NON',3:"JE L'AI",4:'SUPER LIKE'};
 const DEG=[['#ff6aa5','#8b2fd6'],['#13c9b5','#0a5f8f'],['#ff8a4c','#c81e63'],['#6a7bff','#23245e'],['#f2559b','#5a1240']];
 const PERSO=['Draculaura','Clawdeen','Frankie Stein','Cleo de Nile','Lagoona','Ghoulia','Abbey','Spectra','Howleen','Meowlody','Purrsephone','Nefera','Operetta','Toralei','Rochelle','Robecca','Venus McFlytrap','Wydowna','Catrine DeMew','Jinafire','Skelita','Catty Noir','Gigi Grant','Twyla','Kiyomi Haunterly','River Styxx','Vandala Doubloons','Elissabat','Honey Swamp','Jane Boolittle','Scarah Screams','Iris Clops','Cupid','Ari Hauntington','Hatsune Miku|Miku','Hello Kitty','Kuromi','Sailor Moon|Sailor','Rozen Maiden','Alice','Evangelion'];
-const OPT={m:[['','Toutes'],['Monster High'],['Pullip'],['Blythe'],['BJD'],['Dollfie Dream'],['Miku'],['Mirror Mi']],e:[['','Toutes'],['E','Exclus et collectors'],['R','Rééditions']],o:[['mix','Mélangées'],['an','Par année'],['serie','Par série']]};
+const OPT={m:[['','Toutes'],['Monster High'],['Pullip'],['Blythe'],['BJD'],['Dollfie Dream'],['Miku'],['Mirror Mi']],e:[['','Toutes'],['E','Exclus et collectors'],['R','Rééditions']],ph:[['','Toutes'],['oui','Avec photo']],o:[['mix','Mélangées'],['an','Par année'],['serie','Par série']]};
 let D=[],file=[],par={},occupe=false,onglet=4,charge=1;
 const collector=d=>/E/.test(d.f)||/Skullector|Haunt Couture|Off-White|Designer Series|Fang Vote|Howliday|Collector|Universal Monsters/i.test(d.s+' '+d.n);
-const ok=d=>{const f=S.f;return(!f.m||(f.m==='Miku'?/Miku/.test(d.n):d.m===f.m))&&(!f.p||new RegExp(f.p,'i').test(d.n))&&(!f.e||(f.e==='E'?collector(d):d.f.includes('R')))};
+const ok=d=>{const f=S.f;return(!f.m||(f.m==='Miku'?/Miku/.test(d.n):d.m===f.m))&&(!f.p||new RegExp(f.p,'i').test(d.n))&&(!f.e||(f.e==='E'?collector(d):d.f.includes('R')))&&(!f.ph||d.p?.length>0)};
 const serie=d=>d.s.replace(/^(Mini |Chimikko )?DD\b/,'$1Dollfie Dream');
-const lien=d=>'https://www.google.com/search?tbm=isch&q='+encodeURIComponent([d.m==='Monster High'?'Monster High '+(d.s==='Hors série'?'':d.s):serie(d),d.n.replace(/lot de (\d)/i,'$1-pack').replace(/ en /,' as ').replace('noir et blanc','black and white'),'doll'].join(' ').replace(/[()&"–]/g,' ').replace(/\s+/g,' '));
+const lien=d=>'https://www.google.com/search?tbm=isch&q='+encodeURIComponent([d.m==='Monster High'?'Monster High '+(d.s==='Hors série'?'':d.s):serie(d),(d.m==='BJD'?'bjd ':'')+d.n.replace(/lot de (\d)/i,'$1-pack').replace(/ en /,' as ').replace('noir et blanc','black and white'),'doll'].join(' ').replace(/[()&"–]/g,' ').replace(/\s+/g,' '));
 const deg=d=>DEG[hach(d.k)%DEG.length];
 // cartes
 function carte(d,dessous){const c=el('article','carte'+(dessous?' dessous':'')),g=deg(d);c.style.setProperty('--c1',g[0]);c.style.setProperty('--c2',g[1]);c.k=d.k;
@@ -84,8 +84,10 @@ function rafraichit(){if($('jeu').hidden||occupe){if(!$('filtres').hidden)compte
 async function demarre(){page('jeu');if(!S.tuto)ouvre();if(location.hash==='#envoye'){history.replaceState(null,'',location.pathname);page('liste');dit('C\'est envoyé !')}
  let plus={};try{ajoute(await(await fetch('poupees.json')).json());plus=await(await fetch('photos.json')).json()}catch{}
  for(const k in plus)if(par[k])par[k].p=[plus[k]].flat();
- const mh=photosMH().then(l=>{for(const d of D)if(d.m==='Monster High'&&!d.p){const p=photoMH(d,l);if(p.length)d.p=p}rafraichit()});
+
+ // Les wikis Fandom (Monster High, BJD) refusent que leurs photos s'affichent ailleurs : pour elles, photos.json ou le lien.
+ for(const d of D)if(d.m==='Monster High')d.p??=[];
  const di=Object.entries(CAT).map(async([s,ids])=>{const l=(await Promise.all(ids.map(articles))).flat();if(/Blythe/.test(s))ajoute(blythes(l,s));else for(const d of D)if(!d.p&&(s==='DD'?d.m==='Dollfie Dream':d.s===s)){const p=photoDI(d,l);if(p.length)d.p=p}rafraichit()});
- const bj=bjd(ajoute).then(rafraichit);const r=await Promise.allSettled([mh,...di,bj]);charge=0;for(const x of r)if(x.status==='rejected')console.warn(x.reason);
+ const bj=bjd(ajoute).then(rafraichit);const r=await Promise.allSettled([...di,bj]);charge=0;for(const x of r)if(x.status==='rejected')console.warn(x.reason);
  for(const d of D)if(!d.p&&d.m!=='Monster High')d.p=[];rafraichit();window.bilan=()=>{const b={};for(const d of D){const x=b[d.m]??=[0,0];x[0]++;if(d.p?.length)x[1]++}return b}}
 demarre()}

@@ -7,22 +7,6 @@ async function lire(u){ // garde une copie 7 jours sur le téléphone
   try{await c?.put(u,new Response(t,{headers:{'x-t':Date.now(),'content-type':'application/json'}}))}catch{}
   return JSON.parse(t)}
 const api=(w,o)=>`https://${w}.fandom.com/api.php?`+new URLSearchParams({action:'query',format:'json',formatversion:2,origin:'*',...o});
-const taille=u=>u.replace(/\/revision\/latest(?!\/scale)/,'/revision/latest/scale-to-width-down/700');
-const ROM=/^(i{1,3}|iv|v|\d)$/;
-
-// --- Monster High : fichiers « Doll stockphotography - Série Prénom »
-async function photosMH(){let s={},l=[];for(let n=0;n<12;n++){const j=await lire(api('monsterhigh',{list:'allimages',aiprefix:'Doll_stockphotography',ailimit:500,aiprop:'url',...s}));
-  for(const x of j.query.allimages)l.push({u:taille(x.url),m:mots(x.name.replace(/^Doll_stockphotography_-_/,'').replace(/\.\w+$/,''))});if(!j.continue)break;s=j.continue}return l}
-const prenoms=d=>{const n=d.n.replace(/\(.*?\)/g,'').replace(/ en .*/,'');const lot=n.match(/Lot de (\d)/);if(lot)return[lot[1],'pack'];return n.split(/&|,/).map(x=>mots(x).find(w=>!['the','son','sa','collector','dead','fast'].includes(w))).filter(Boolean)};
-const ALIAS={'Signature – vague 1':['Basic'],'Signature – vague 2':['Basic'],'Signature – vague 3':['Basic'],'Signature – vague 4':['Basic'],Basic:['Budget Basic'],'Original Favorites':['Original Favorites','Basic'],'Killer Style':['Killer Style'],'Skultimate Roller Maze':['Skultimate Roller Maze','Roller Maze']};
-function cherche(l,qui,serie,max){let b=[],e=max+1;for(const x of l){const s=new Set(x.m);if(!qui.every(w=>s.has(w))||!serie.every(w=>s.has(w)))continue;const k=x.m.filter(w=>!ROM.test(w)&&!qui.includes(w)&&!serie.includes(w)&&w!=='and').length;if(k<e){e=k;b=[x.u]}else if(k===e&&k<=max)b.push(x.u)}return e<=max?b.slice(0,5):[]}
-function photoMH(d,l){const q=prenoms(d);if(/Nightie/.test(d.n)||d.a>=2022&&(d.s==='Basic'||d.s==='Ghoul Spirit'))return[];
-  if(d.s==='Hors série'){const t=mots(d.n.replace(/lot de \d/i,'').replace(/[&(),]/g,' ')).filter(w=>!q.includes(w)&&w.length>2);return cherche(l,q,t,2)}
-  const v=ALIAS[d.s]||[d.s,...(d.s.includes(' – ')&&!d.s.endsWith('Ghoul Spirit')?[d.s.split(' – ')[1]]:[])];for(const s of v){const r=cherche(l,q,mots(s),1);if(r.length)return r}return[]}
-// secours : recherche d'un fichier précis sur le wiki, seulement si le nom ET la série correspondent
-async function secoursMH(d){const q=prenoms(d),s=d.s==='Hors série'?mots(d.n).filter(w=>!q.includes(w)&&w.length>3):mots(d.s.replace('Generation 3','g3'));if(!s.length&&d.a>=2022)return[];
-  const j=await lire(api('monsterhigh',{generator:'search',gsrnamespace:6,gsrlimit:20,gsrsearch:[...s,...q].join(' '),prop:'imageinfo',iiprop:'url'}));
-  return(j.query?.pages||[]).sort((a,b)=>a.index-b.index).filter(p=>/\.(jpe?g|png|webp)$/i.test(p.title)&&!/figure|stock-?art|\bart\b|logo|profile/i.test(p.title)&&[...q,...s].every(w=>norm(p.title).includes(w))).map(p=>taille(p.imageinfo[0].url)).slice(0,3)}
 
 // --- The Dolly Insider : Pullip et famille, Dollfie Dream, Miku, Blythe
 const CAT={Pullip:[23481],Dal:[23451],Byul:[23444],Yeolume:[23442],DD:[23514],'Nendoroid Doll':[23434],'Harmonia humming':[23435],'Neo Blythe':[23488,23505],'Middie Blythe':[23464]};
@@ -39,5 +23,5 @@ function blythes(l,serie){const vu=new Set(),r=[];for(const x of l){if(/review|o
 async function bjd(ajoute){let s={};for(let n=0;n<20;n++){const j=await lire(api('bjd',{generator:'categorymembers',gcmtitle:'Category:Sculpts by Release Date',gcmlimit:50,prop:'pageimages',piprop:'thumbnail|name',pithumbsize:700,...s}));const r=[];
   for(const p of j.query?.pages||[]){if(!p.thumbnail||/^Example\./i.test(p.pageimage||'')||/^Pets |Body|\/|Hand Puppet/.test(p.title))continue;const x=p.title.match(/^(.+?)\s*\(([^()]+)\)$/);if(!x)continue;
     if(/\b(Little Prince|Aaron|Ethan|Hugh|Ian|Sean|Dunn|Jonasson|Charles|Howel|Kirill|Ivan|Dustin|Luke|Tony|Eric|Crush|Kalix|Abner|Theo|Toby)\b/.test(x[1]))continue;
-    r.push({k:'bjd|'+p.pageid,m:'BJD',s:x[2],n:x[1].replace(/^1:(\d)/,'1/$1'),a:0,f:'',p:[p.thumbnail.source]})}
+    r.push({k:'bjd|'+p.pageid,m:'BJD',s:x[2],n:x[1].replace(/^1:(\d)/,'1/$1'),a:0,f:'',p:[]})}
   ajoute(r);if(!j.continue)break;s=j.continue}}
