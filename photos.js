@@ -7,4 +7,5 @@ const court=d=>d.s.replace(/ – .*/,'').replace(/^Hors série$/,'').replace('Bo
 const marque=d=>d.m==='Monster High'?'Monster High':d.m==='BJD'?'bjd':d.m==='Mirror Mi'?'Mirror Mi':'';
 const pistes=d=>[...(FIN[d.m]||FIN.autre).map((f,i)=>titre(d)+' '+(i<1&&d.a?d.a:'')+' '+f),
  d.n+' '+marque(d)+' '+court(d)+' doll full body',marque(d)+' '+court(d)+' '+d.n+' doll loose standing',d.n+' '+court(d)+' '+marque(d)+' '+(d.a||'')+' doll photo',
- marque(d)+' '+d.n+' '+(d.a||court(d))+' doll full body'].map(q=>adresse(net(q)));
+ marque(d)+' '+d.n+' '+(d.a||court(d))+' doll full body',
+ ...['loose doll no box dress and shoes','doll deboxed on stand','doll head to toe','product photo doll standing transparent'].map(f=>titre(d)+' '+f),d.n+' '+court(d)+' '+marque(d)+' complete doll ebay'].map(q=>adresse(net(q)));
