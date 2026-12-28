@@ -18,6 +18,10 @@ if(p.get('go')){const T=D.filter(d=>!R[d.k]).slice(0,+p.get('go'));let k=0,fait=
 // choix : on évite la même image pour deux poupées
 const vu={};for(const d of D)for(const h of new Set((R[d.k]||[]).map(z=>z[2])))vu[h]=(vu[h]||0)+1;
 const choix=D.map(d=>{const l=(R[d.k]||[]).map(z=>[z[0],z[1]-(vu[z[2]]>1?Math.min(4,vu[z[2]]*1.2):0)]).sort((a,b)=>b[1]-a[1]);return l[0]||[9,-9]});
-if(p.get('txt')){o.textContent=choix.map(z=>z[0]).join('')+' FINI';return}
-const a=+p.get('a')||0,N=+p.get('n')||112;const E=[];D.forEach((d,i)=>{if(p.get('faible')?choix[i][1]<+p.get('faible'):1)E.push(i)});
-let att=0;for(const i of E.slice(a,a+N)){const d=D[i],e=document.createElement('div'),im=new Image();if(choix[i][0]<9){att++;im.onload=im.onerror=()=>{if(!--att)o.textContent='FINI sur '+E.length};im.src=pistes(d)[choix[i][0]]}e.append(im,i+' '+d.n.slice(0,22)+'/'+d.s.slice(0,16)+' '+choix[i][0]+'/'+Math.round(choix[i][1]));g.append(e)}})()</script>
+
+const tri=D.map(d=>(R[d.k]||[]).map(z=>[z[0],z[1]-(vu[z[2]]>1?Math.min(4,vu[z[2]]*1.2):0),z[2]]).sort((a,b)=>b[1]-a[1]).filter((z,j,l)=>l.findIndex(y=>y[2]===z[2])===j));
+const cv=document.createElement('canvas'),q=cv.getContext('2d');document.body.style.margin=0;document.body.prepend(cv);cv.style.display='block';
+if(p.get('sort')){const txt=JSON.stringify(D.map((d,i)=>[d.k,tri[i].map(z=>z[0]).join(''),tri[i][0]?.[1]??-9,/Bl|BJD/.test(m)?{m:d.m,s:d.s,n:d.n,a:d.a,f:d.f,p:d.p}:0]));const b=new TextEncoder().encode(txt),W=1000,H=Math.ceil((b.length+8)/W);cv.width=W;cv.height=H;const im=q.createImageData(W,H);let s=0;for(const x of b)s=(s*31+x)>>>0;const tout=new Uint8Array(8+b.length);new DataView(tout.buffer).setUint32(0,b.length);new DataView(tout.buffer).setUint32(4,s);tout.set(b,8);for(let i=0;i<W*H;i++){const v=tout[i]||0;im.data[i*4]=im.data[i*4+1]=im.data[i*4+2]=v;im.data[i*4+3]=255}q.putImageData(im,0,0);o.textContent='FINI '+H;return}
+const a=+p.get('a')||0,N=+p.get('n')||128,li=p.get('list')?.split(',').map(Number),cases=li?li.flatMap(i=>tri[i].slice(0,4).map((z,j)=>[i,z,j])):D.map((_,i)=>[i,tri[i][0],0]).slice(a,a+N);
+cv.width=1408;cv.height=Math.ceil(cases.length/16)*126;q.fillStyle='#ccc';q.fillRect(0,0,cv.width,cv.height);
+await Promise.all(cases.map(async([i,z,j],c)=>{const X=c%16*88,Y=(c>>4)*126,im=z&&await charge(pistes(D[i])[z[0]]);if(im){const r=Math.min(86/im.naturalWidth,113/im.naturalHeight);q.drawImage(im,X+43-im.naturalWidth*r/2,Y+56-im.naturalHeight*r/2,im.naturalWidth*r,im.naturalHeight*r)}q.fillStyle='#fff';q.fillRect(X,Y+113,86,13);q.fillStyle='#000';q.font='bold 11px sans-serif';q.fillText(i+(li?' v'+z[0]:'')+' '+D[i].n.slice(0,li?6:9),X+1,Y+123)}));o.textContent='FINI sur '+D.length})()</script>
