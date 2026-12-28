@@ -1,4 +1,10 @@
-<!doctype html><meta charset=utf-8><title>essai</title><style>body{margin:4px;font:10px sans-serif;width:1400px}#g{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}img{width:100%;height:210px;object-fit:contain;background:#eee}</style><div id=g></div><pre id=o></pre><script>
-(async()=>{const D=await(await fetch('poupees.json')).json();const p=new URLSearchParams(location.search),m=p.get('m'),L=D.filter(d=>d.m===m),pas=Math.floor(L.length/30),dec=+p.get('d')||0;let n=0,k=0;const T=L.filter((_,i)=>i%pas===dec).slice(0,30);
-for(const d of T){const c=document.createElement('div'),i=new Image();const q=[d.m==='Monster High'?'Monster High '+(d.s==='Hors série'?'':d.s):d.s.replace(/^DD\b/,'Dollfie Dream'),d.n,d.a||'',p.get('x')||'doll full body'].join(' ').replace(/[()&"–]/g,' ').replace(/\s+/g,' ');
-i.onload=i.onerror=()=>{n++;c.append(' '+i.naturalWidth+'x'+i.naturalHeight);if(n===T.length)o.textContent='FINI'};i.src='https://tse1.mm.bing.net/th?q='+encodeURIComponent(q)+(p.get('z')||'');c.append(i,d.n+' / '+d.s+' '+(d.a||''));g.append(c)}})()</script>
+<!doctype html><meta charset=utf-8><title>essai</title><style>body{margin:4px;font:10px sans-serif;width:1400px}#g{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}img{width:100%;height:175px;object-fit:contain;background:#eee}</style><div id=g></div><pre id=o></pre><script src="sources.js?4"></script><script>
+(async()=>{let D=await(await fetch('poupees.json')).json();const p=new URLSearchParams(location.search),m=p.get('m');
+if(m==='Blythe')D=blythes((await articles(23488)),'Neo Blythe');if(m==='BJD'){D=[];await bjd(l=>D.push(...l))}
+const N=36,L=D.filter(d=>d.m===m),pas=Math.max(1,Math.floor(L.length/N)),dec=+p.get('d')||0,T=L.filter((_,i)=>i%pas===dec%pas).slice(0,N);
+const net=s=>s.replace(/lot de (\d)/i,'$1-pack').replace(/ en /,' as ').replace(/ & son .*/,'').replace(/[()&"–]/g,' ').replace(/\s+/g,' ').trim();
+const base=d=>d.m==='Monster High'?'Monster High '+(d.s==='Hors série'?'':d.s.replace(/Signature.*/,'original').replace(/^Basic$|^Generation 3$/,'G3'))+' '+d.n:d.m==='BJD'?d.s+' '+d.n+' bjd':d.m==='Mirror Mi'?'Mirror Mi '+d.n:d.s.replace(/^(Mini |Chimikko )?DD\b/,'$1Dollfie Dream')+' '+d.n;
+const F=(p.get('x')||'doll full body|doll|~').split('|');let n=0,vides=0;
+for(const d of T){const c=document.createElement('div'),i=new Image();let k=-1;const t=document.createElement('span');const suite=()=>{k++;if(k>=F.length){n++;vides++;t.textContent=' VIDE';fin();return}i.src='https://tse1.mm.bing.net/th?q='+encodeURIComponent(net(F[k]==='~'?(d.m==='Monster High'?'Monster High '+d.n:base(d)):base(d)+' '+(k?'':d.a||'')+' '+F[k]))};
+const fin=()=>{if(n===T.length)o.textContent='FINI vides='+vides+' total marque='+L.length};
+i.onload=()=>{if(i.naturalWidth<=80)return suite();n++;t.textContent=' #'+k+' '+i.naturalWidth+'x'+i.naturalHeight;fin()};i.onerror=suite;c.append(i,d.n+' / '+d.s+' '+(d.a||''),t);g.append(c);suite()}})()</script>
