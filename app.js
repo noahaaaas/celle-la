@@ -1,15 +1,15 @@
 {const $=i=>document.getElementById(i),CLE='celle-la-v1',el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-let S={v:{},d:{},h:[],f:{m:'',p:'',e:'',ph:'',o:'mix'},tuto:0};try{const x=JSON.parse(localStorage.getItem(CLE));if(x?.v)S={...S,...x,f:{...S.f,...x.f}}}catch{}
+let S={v:{},d:{},h:[],f:{m:'',p:'',e:'',ph:'pied',o:'mix'},tuto:0};try{const x=JSON.parse(localStorage.getItem(CLE));if(x?.v)S={...S,...x,f:{...S.f,...x.f}}}catch{}
 let dispo=true;const garde=()=>{try{localStorage.setItem(CLE,JSON.stringify(S))}catch{dispo=false;dit('Attention : ce navigateur bloque la sauvegarde. Ouvre le lien dans Chrome.')}};
 try{navigator.storage?.persist?.()}catch{}
 const hach=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619);h^=h>>>15;h=Math.imul(h,2246822507);return(h^h>>>13)>>>0};
 const NOM={4:'Super like',1:"J'aime",3:"Je l'ai",2:'Non'},TAMP={1:"J'AIME",2:'NON',3:"JE L'AI",4:'SUPER LIKE'};
 const DEG=[['#ff6aa5','#8b2fd6'],['#13c9b5','#0a5f8f'],['#ff8a4c','#c81e63'],['#6a7bff','#23245e'],['#f2559b','#5a1240']];
 const PERSO=['Draculaura','Clawdeen','Frankie Stein','Cleo de Nile','Lagoona','Ghoulia','Abbey','Spectra','Howleen','Meowlody','Purrsephone','Nefera','Operetta','Toralei','Rochelle','Robecca','Venus McFlytrap','Wydowna','Catrine DeMew','Jinafire','Skelita','Catty Noir','Gigi Grant','Twyla','Kiyomi Haunterly','River Styxx','Vandala Doubloons','Elissabat','Honey Swamp','Jane Boolittle','Scarah Screams','Iris Clops','Cupid','Ari Hauntington','Hatsune Miku|Miku','Hello Kitty','Kuromi','Sailor Moon|Sailor','Rozen Maiden','Alice','Evangelion'];
-const OPT={m:[['','Toutes'],['Monster High'],['Pullip'],['Blythe'],['BJD'],['Dollfie Dream'],['Miku'],['Mirror Mi']],e:[['','Toutes'],['E','Exclus et collectors'],['R','Rééditions']],ph:[['','Toutes'],['oui','Avec photo']],o:[['mix','Mélangées'],['an','Par année'],['serie','Par série']]};
+const OPT={m:[['','Toutes'],['Monster High'],['Pullip'],['Blythe'],['BJD'],['Dollfie Dream'],['Miku'],['Mirror Mi']],e:[['','Toutes'],['E','Exclus et collectors'],['R','Rééditions']],ph:[['pied','En pied'],['','Toutes']],o:[['mix','Mélangées'],['an','Par année'],['serie','Par série']]};
 let D=[],file=[],par={},occupe=false,onglet=4,charge=1;
 const collector=d=>/E/.test(d.f)||/Skullector|Haunt Couture|Off-White|Designer Series|Fang Vote|Howliday|Collector|Universal Monsters/i.test(d.s+' '+d.n);
-const ok=d=>{const f=S.f;return(!f.m||(f.m==='Miku'?/Miku/.test(d.n):d.m===f.m))&&(!f.p||new RegExp(f.p,'i').test(d.n))&&(!f.e||(f.e==='E'?collector(d):d.f.includes('R')))&&(!f.ph||d.p?.length>0)};
+const ok=d=>{const f=S.f;return(!f.m||(f.m==='Miku'?/Miku/.test(d.n):d.m===f.m))&&(!f.p||new RegExp(f.p,'i').test(d.n))&&(!f.e||(f.e==='E'?collector(d):d.f.includes('R')))&&(!f.ph||d.q)};
 const serie=d=>d.s.replace(/^(Mini |Chimikko )?DD\b/,'$1Dollfie Dream');
 const lien=d=>'https://www.google.com/search?tbm=isch&q='+encodeURIComponent([d.m==='Monster High'?'Monster High '+(d.s==='Hors série'?'':d.s):serie(d),(d.m==='BJD'?'bjd ':'')+d.n.replace(/lot de (\d)/i,'$1-pack').replace(/ en /,' as ').replace('noir et blanc','black and white'),'doll'].join(' ').replace(/[()&"–]/g,' ').replace(/\s+/g,' '));
 const deg=d=>DEG[hach(d.k)%DEG.length];
@@ -18,18 +18,17 @@ function carte(d,dessous){const c=el('article','carte'+(dessous?' dessous':'')),
  const f=el('div','fond'),im=el('img'),tr=el('div','traits');im.alt='';let i=0;
  const vide=()=>{im.remove();f.remove();tr.remove();c.classList.remove('att');if(c.querySelector('.rien'))return;const r=el('div','rien');r.append(el('b','',d.n[0]));const a=el('a','','Voir ses photos');a.href=lien(d);a.target='_blank';a.rel='noopener';r.append(a);c.prepend(r)};
  const montre=n=>{if(!d.p?.length)return vide();i=(n+d.p.length)%d.p.length;c.classList.add('att');im.src=d.p[i];f.style.backgroundImage=`url("${d.p[i].replace(/"/g,'%22')}")`;tr.replaceChildren(...(d.p.length>1?d.p.map((_,j)=>el('i',j===i?'on':'')):[]))};
- im.onload=()=>{c.classList.remove('att');const r=im.naturalWidth/im.naturalHeight;c.classList.toggle('plein',r>.52&&r<.86)};
- im.onerror=()=>{d.p.splice(i,1);d.p.length?montre(0):vide()};
+ const rate=()=>{d.p.splice(i,1);d.p.length?montre(0):vide()};im.onload=()=>im.naturalWidth<=80?rate():c.classList.remove('att');im.onerror=rate;
  c.autre=n=>{if(d.p?.length>1)montre(i+n)};c.append(f,im,tr);
  const b=el('div','bas'),h=el('h2');h.append(d.n.replace(/ \((.+)\)$/,(_,x)=>' '+x),d.a?el('span','',' '+d.a):'');b.append(h,el('p','',serie(d)===d.m?d.m:d.m+', '+serie(d)));
  const e=d.f.includes('A')?'Annulée':d.f.includes('R')?'Réédition':collector(d)?'Collector':'';if(e)b.append(el('span','eti',e));c.append(b);
  for(const v in TAMP)c.append(el('span','tamp t'+v,TAMP[v]));
- if(d.p?.length)montre(0);else charge&&!d.p?c.classList.add('att'):vide();
+ if(d.p?.length)montre(0);else vide();
  return c}
 const nb=v=>Object.values(S.v).filter(x=>x===v).length;
 function badge(){const n=nb(1)+nb(4);$('nb').hidden=!n;$('nb').textContent=n;$('retour').disabled=!S.h.length}
 function dessine(){const p=$('pile');p.replaceChildren();badge();for(const v of[1,2,3,4])$('b'+v).disabled=!file.length;
- if(!file.length){const r=el('div','rien');r.style.cssText='background:none;color:inherit;padding-bottom:24px';if(charge)r.append(el('h2','','Je sors les poupées de leur boîte'));else{r.append(el('h2','','Tu les as toutes vues !'));const a=el('button','gros','Envoyer mes résultats'),b=el('button','gros b','En choisir d\'autres');a.onclick=()=>page('liste');b.onclick=()=>page('filtres');r.append(a,b)}p.append(r);return}
+ if(!file.length){const r=el('div','rien');r.style.cssText='background:none;color:inherit;padding-bottom:24px';if(charge)r.append(el('h2','','Je sors les poupées de leur boîte'));else{r.append(el('h2','','Tu les as toutes vues !'));const a=el('button','gros','Envoyer mes résultats'),n=S.f.ph?D.filter(d=>!S.v[d.k]&&!d.q).length:0,b=el('button','gros b',n?`Voir aussi les ${n} sans photo en pied`:'En choisir d\'autres');a.onclick=()=>page('liste');b.onclick=()=>{if(!n)return page('filtres');S.f.ph='';garde();page('jeu')};r.append(a,b)}p.append(r);return}
  if(file[1])p.append(carte(file[1],1));const c=carte(file[0]);p.append(c);glisse(c);for(const d of file.slice(2,6))if(d.p?.[0])new Image().src=d.p[0];}
 const DIR={1:[1.4,0,22],2:[-1.4,0,-22],3:[0,1.3,0],4:[0,-1.3,0]};
 function vote(d,v){S.v[d.k]=v;S.d[d.k]={n:d.n,s:d.s,m:d.m,a:d.a,f:d.f,p:d.p?.slice(0,1)};garde()}
@@ -40,7 +39,7 @@ function glisse(c){let x0,y0,dx,dy,on,b;const T=v=>c.querySelector('.t'+v).style
  c.onpointerdown=e=>{if(occupe||e.button||e.target.closest('a'))return;x0=e.clientX;y0=e.clientY;dx=dy=0;on=true;b=false;c.style.transition=''};
  c.onpointermove=e=>{if(!on)return;dx=e.clientX-x0;dy=e.clientY-y0;if(!b&&Math.hypot(dx,dy)>8){b=true;try{c.setPointerCapture(e.pointerId)}catch{}}if(!b)return;c.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/20}deg)`;const h=Math.abs(dy)>Math.abs(dx),o=n=>Math.max(0,Math.min(1,n/80));T(1).opacity=h?0:o(dx);T(2).opacity=h?0:o(-dx);T(4).opacity=h?o(-dy):0;T(3).opacity=h?o(dy):0};
  const fin=e=>{if(!on)return;on=false;if(!b){if(e.type==='pointerup'){const r=c.getBoundingClientRect();c.autre(e.clientX<r.left+r.width/2?-1:1)}return}const h=Math.abs(dy)>Math.abs(dx);if(e.type==='pointerup'){if(h&&Math.abs(dy)>90)return choisit(dy<0?4:3);if(!h&&Math.abs(dx)>80)return choisit(dx>0?1:2)}c.style.transition='transform .2s';c.style.transform='';for(const v in TAMP)T(v).opacity=0};c.onpointerup=c.onpointercancel=fin}
-function refile(){const haut=file[0];file=D.filter(d=>!S.v[d.k]&&ok(d));const s=d=>d.p?.length?0:1,o=S.f.o;
+function refile(){const haut=file[0];file=D.filter(d=>!S.v[d.k]&&ok(d));const s=d=>d.q?0:d.p.length?1:2,o=S.f.o;
  file.sort((a,b)=>o==='mix'?s(a)-s(b)||a.r-b.r:o==='an'?(a.a||9999)-(b.a||9999)||a.r-b.r:(a.m+a.s).localeCompare(b.m+b.s)||a.r-b.r);
  return haut}
 $('retour').onclick=()=>{if(occupe)return;const k=S.h.pop();if(!k)return;const d=par[k]||{k,...S.d[k]};delete S.v[k];delete S.d[k];garde();file=[d,...file.filter(z=>z.k!==k)];dessine();const c=$('pile').lastElementChild;if(c.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches)c.animate([{transform:'translateY(-60%) rotate(-8deg)',opacity:.3},{transform:'none',opacity:1}],220)};
@@ -81,12 +80,6 @@ const ouvre=()=>{pas=0;tuto();$('tuto').showModal()};$('aide').onclick=ouvre;$('
 const ajoute=l=>{for(const d of l){if(par[d.k])continue;d.r=hach('o'+d.k);par[d.k]=d;D.push(d)}};
 function rafraichit(){if($('jeu').hidden||occupe){if(!$('filtres').hidden)compte();return}const h=refile();if(h&&h.p?.length&&!S.v[h.k]&&ok(h)&&$('pile').lastElementChild?.k===h.k)file=[h,...file.filter(z=>z!==h)];else dessine()}
 async function demarre(){page('jeu');if(!S.tuto)ouvre();if(location.hash==='#envoye'){history.replaceState(null,'',location.pathname);page('liste');dit('C\'est envoyé !')}
- let plus={};try{ajoute(await(await fetch('poupees.json')).json());plus=await(await fetch('photos.json')).json()}catch{}
- for(const k in plus)if(par[k])par[k].p=[plus[k]].flat();
-
- // Les wikis Fandom (Monster High, BJD) refusent que leurs photos s'affichent ailleurs : pour elles, photos.json ou le lien.
- for(const d of D)if(d.m==='Monster High')d.p??=[];
- const di=Object.entries(CAT).map(async([s,ids])=>{const l=(await Promise.all(ids.map(articles))).flat();if(/Blythe/.test(s))ajoute(blythes(l,s));else for(const d of D)if(!d.p&&(s==='DD'?d.m==='Dollfie Dream':d.s===s)){const p=photoDI(d,l);if(p.length)d.p=p}rafraichit()});
- const bj=bjd(ajoute).then(rafraichit);const r=await Promise.allSettled([...di,bj]);charge=0;for(const x of r)if(x.status==='rejected')console.warn(x.reason);
- for(const d of D)if(!d.p&&d.m!=='Monster High')d.p=[];rafraichit();window.bilan=()=>{const b={};for(const d of D){const x=b[d.m]??=[0,0];x[0]++;if(d.p?.length)x[1]++}return b}}
+ let plus={};try{const l=await(await fetch('poupees.json?10')).json();for(const d of l)d.p=[...(d.p||[]),...[...d.v].map(x=>pistes(d)[parseInt(x,36)])];plus=await(await fetch('photos.json?10')).json();for(const d of l)if(plus[d.k])d.p=[plus[d.k]].flat();ajoute(l)}catch(e){console.warn(e)}
+ charge=0;rafraichit()}
 demarre()}
