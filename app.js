@@ -24,14 +24,13 @@ function carte(d,dessous){const c=el('article','carte'+(dessous?' dessous':'')),
  const b=el('div','bas'),h=el('h2');h.append(d.n.replace(/ \((.+)\)$/,(_,x)=>' '+x),d.a?el('span','',' '+d.a):'');b.append(h,el('p','',serie(d)===d.m?d.m:d.m+', '+serie(d)));
  const e=d.f.includes('A')?'Annulée':d.f.includes('R')?'Réédition':collector(d)?'Collector':'';if(e)b.append(el('span','eti',e));c.append(b);
  for(const v in TAMP)c.append(el('span','tamp t'+v,TAMP[v]));
- if(d.p?.length)montre(0);else if(d.p||d.m!=='Monster High')charge&&!d.p?c.classList.add('att'):vide();else{c.classList.add('att');trouve(d).then(()=>d.p?.length?montre(0):vide())}
+ if(d.p?.length)montre(0);else charge&&!d.p?c.classList.add('att'):vide();
  return c}
-const trouve=d=>d.q??=secoursMH(d).then(p=>{d.p=p},()=>{d.p=[]});
 const nb=v=>Object.values(S.v).filter(x=>x===v).length;
 function badge(){const n=nb(1)+nb(4);$('nb').hidden=!n;$('nb').textContent=n;$('retour').disabled=!S.h.length}
 function dessine(){const p=$('pile');p.replaceChildren();badge();for(const v of[1,2,3,4])$('b'+v).disabled=!file.length;
  if(!file.length){const r=el('div','rien');r.style.cssText='background:none;color:inherit;padding-bottom:24px';if(charge)r.append(el('h2','','Je sors les poupées de leur boîte'));else{r.append(el('h2','','Tu les as toutes vues !'));const a=el('button','gros','Envoyer mes résultats'),b=el('button','gros b','En choisir d\'autres');a.onclick=()=>page('liste');b.onclick=()=>page('filtres');r.append(a,b)}p.append(r);return}
- if(file[1])p.append(carte(file[1],1));const c=carte(file[0]);p.append(c);glisse(c);for(const d of file.slice(2,6)){if(d.p?.[0])new Image().src=d.p[0];else if(!d.p&&!charge&&d.m==='Monster High')trouve(d)}}
+ if(file[1])p.append(carte(file[1],1));const c=carte(file[0]);p.append(c);glisse(c);for(const d of file.slice(2,6))if(d.p?.[0])new Image().src=d.p[0];}
 const DIR={1:[1.4,0,22],2:[-1.4,0,-22],3:[0,1.3,0],4:[0,-1.3,0]};
 function vote(d,v){S.v[d.k]=v;S.d[d.k]={n:d.n,s:d.s,m:d.m,a:d.a,f:d.f,p:d.p?.slice(0,1)};garde()}
 function choisit(v){if(occupe||!file.length)return;const d=file[0],c=$('pile').lastElementChild,[x,y,r]=DIR[v];occupe=true;vote(d,v);S.h.push(d.k);if(S.h.length>300)S.h.shift();garde();
@@ -41,7 +40,7 @@ function glisse(c){let x0,y0,dx,dy,on,b;const T=v=>c.querySelector('.t'+v).style
  c.onpointerdown=e=>{if(occupe||e.button||e.target.closest('a'))return;x0=e.clientX;y0=e.clientY;dx=dy=0;on=true;b=false;c.style.transition=''};
  c.onpointermove=e=>{if(!on)return;dx=e.clientX-x0;dy=e.clientY-y0;if(!b&&Math.hypot(dx,dy)>8){b=true;try{c.setPointerCapture(e.pointerId)}catch{}}if(!b)return;c.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/20}deg)`;const h=Math.abs(dy)>Math.abs(dx),o=n=>Math.max(0,Math.min(1,n/80));T(1).opacity=h?0:o(dx);T(2).opacity=h?0:o(-dx);T(4).opacity=h?o(-dy):0;T(3).opacity=h?o(dy):0};
  const fin=e=>{if(!on)return;on=false;if(!b){if(e.type==='pointerup'){const r=c.getBoundingClientRect();c.autre(e.clientX<r.left+r.width/2?-1:1)}return}const h=Math.abs(dy)>Math.abs(dx);if(e.type==='pointerup'){if(h&&Math.abs(dy)>90)return choisit(dy<0?4:3);if(!h&&Math.abs(dx)>80)return choisit(dx>0?1:2)}c.style.transition='transform .2s';c.style.transform='';for(const v in TAMP)T(v).opacity=0};c.onpointerup=c.onpointercancel=fin}
-function refile(){const haut=file[0];file=D.filter(d=>!S.v[d.k]&&ok(d));const s=d=>d.p?.length?0:d.p||d.m!=='Monster High'?2:1,o=S.f.o;
+function refile(){const haut=file[0];file=D.filter(d=>!S.v[d.k]&&ok(d));const s=d=>d.p?.length?0:1,o=S.f.o;
  file.sort((a,b)=>o==='mix'?s(a)-s(b)||a.r-b.r:o==='an'?(a.a||9999)-(b.a||9999)||a.r-b.r:(a.m+a.s).localeCompare(b.m+b.s)||a.r-b.r);
  return haut}
 $('retour').onclick=()=>{if(occupe)return;const k=S.h.pop();if(!k)return;const d=par[k]||{k,...S.d[k]};delete S.v[k];delete S.d[k];garde();file=[d,...file.filter(z=>z.k!==k)];dessine();const c=$('pile').lastElementChild;if(c.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches)c.animate([{transform:'translateY(-60%) rotate(-8deg)',opacity:.3},{transform:'none',opacity:1}],220)};
